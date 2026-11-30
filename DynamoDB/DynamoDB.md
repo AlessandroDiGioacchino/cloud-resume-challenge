@@ -1,4 +1,39 @@
 
+# CRC Step 8: Database
+```
+2. Set up a DynamoDB table, again using point and click.
+3. Figure out how to write the Python code in your Lambda function that will
+save a value to the DynamoDB table. […]
+```
+in other words, we need a DynamoDB table to store an integer value.
+
+| Name      | Type    | Primary key |
+| --------- | ------- | ----------- |
+| ViewCount | Integer | HASH        |
+
+  I can't think of any reason why `ViewCount` itself shouldn't also be the
+primary key. We could add a timestamp attribute, but we can't be sure its
+values are unique because of possibly concurrent requests (provided that can
+happen with Lambda).
+
+-- Edit  
+  Nevermind: we can't update `ViewCount` values if it is a key. The new table
+becomes
+| Name            | Type    | Primary key |
+| --------------- | ------- | ----------- |
+| ViewCount       | Integer | HASH        |
+| ActualViewCount | Integer |             |
+
+Let's use the AWS Management Console to create it.  
+DynamoDB / Tables / Create table  
+Table name: `cloudResumeChallengeTable`  
+Partition key: `ViewCount` of type Number  
+Click Create table at the bottom right.
+
+DynamoDB / Explore items  
+Select `cloudResumeChallengeTable`, Create item  
+Add new attribute of type Number, with *Attribute name* `ActualViewCount`
+
 # Leaderboard & Write Sharding
 https://www.dynamodbguide.com/leaderboard-write-sharding
 
